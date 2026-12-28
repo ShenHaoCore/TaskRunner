@@ -1,16 +1,24 @@
 version: 2
 updates:
-  - package-ecosystem: nuget
-    directory: /
-    target-branch: develop
-    schedule:
-      interval: weekly
-    ignore:
-      # 主版本跳变（如 9.x -> 10.x）需要整体 TFM 迁移决策，不随单包升级
-      - dependency-name: "Microsoft.*"
-        update-types: ["version-update:semver-major"]
-      - dependency-name: "Npgsql*"
-        update-types: ["version-update:semver-major"]
+  # NuGet 自动升级暂时停用（2026-12-28）：
+  # 本仓库启用了中央包版本管理 + packages.lock.json，CI 用 `dotnet restore --locked-mode` 校验；
+  # Dependabot 升级中央包时只刷新直接引用该包的项目的锁文件，引用方项目的 CentralTransitive 条目不会同步，
+  # 每次自动 PR 都会在锁定还原阶段以 NU1004 失败。需要升级依赖时请本地执行：
+  #   dotnet restore --force-evaluate
+  #   git add **/packages.lock.json && git commit
+  # 然后手动提 PR。待 Dependabot 对该场景支持完善后再恢复下面这段配置。
+  #
+  # - package-ecosystem: nuget
+  #   directory: /
+  #   target-branch: develop
+  #   schedule:
+  #     interval: weekly
+  #   ignore:
+  #     # 主版本跳变（如 9.x -> 10.x）需要整体 TFM 迁移决策，不随单包升级
+  #     - dependency-name: "Microsoft.*"
+  #       update-types: ["version-update:semver-major"]
+  #     - dependency-name: "Npgsql*"
+  #       update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     target-branch: develop
